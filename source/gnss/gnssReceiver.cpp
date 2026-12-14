@@ -514,8 +514,8 @@ void GnssReceiver::simulateZeroObservations(const std::vector<GnssType> &types,
             if(use && transmitterTypes.size())
             {
               GnssType typeComposed = type;
-              if((typeComposed == GnssType::PHASE) && !(typeComposed == GnssType::UNKNOWN_ATTRIBUTE)) // phase can only be measured, if RANGE with ATTRIBUTE is available
-                typeComposed = (typeComposed & ~GnssType::TYPE) + GnssType::RANGE;                    // replace PHASE by RANGE (to preserve ATTRIBUTE)
+              if((typeComposed == GnssType::PHASE || typeComposed == GnssType::SNR) && !(typeComposed == GnssType::UNKNOWN_ATTRIBUTE)) // phase or SNR can only be measured, if RANGE with ATTRIBUTE is available
+                typeComposed = (typeComposed & ~GnssType::TYPE) + GnssType::RANGE;                    // replace PHASE or SNR by RANGE (to preserve ATTRIBUTE)
               for(const GnssType &typeTrans : GnssType::replaceCompositeSignals({typeComposed}))
                 if(!typeTrans.isInList(transmitterTypes))
                   use = FALSE;
@@ -610,7 +610,7 @@ void GnssReceiver::simulateObservations(NoiseGeneratorPtr noiseClock, NoiseGener
       Vector value(track->types.size());
       for(UInt i=0; i<value.size(); i++)
         if(track->types.at(i) == GnssType::PHASE)
-          value(i) = wavelengthFactor*track->types.at(i).wavelength() * ambiguityRandom(generator); // cycles to meter
+          value(i) = 0.0; // wavelengthFactor*track->types.at(i).wavelength() * ambiguityRandom(generator); // cycles to meter
       new Ambiguity(track.get(), value); // track is owner of ambiguity
     }
 
@@ -642,7 +642,23 @@ void GnssReceiver::simulateObservations(NoiseGeneratorPtr noiseClock, NoiseGener
           GnssObservation *obs = observation(idTrans, idEpoch);
           for(UInt idType=0; idType<obs->size(); idType++)
             if(obs->at(idType).type.isInList(eqn.types, idx))
-              obs->at(idType).observation = -eqn.l(idx) + eqn.sigma(idx) * eps(idEpoch, GnssType::index(typesTrans, obs->at(idType).type));
+              if(obs->at(idType).type == GnssType::SNR)
+              {
+                // Simple C/N0 model
+                // Zenith-angle dependent quadratic model
+                // --------------------------------------
+                const Double zen_min = 80.0*DEG2RAD;  // [rad]
+                const Double cn0_min = 30.0;          // [dB-Hz]
+                const Double cn0_max = 45.0;          // [dB-Hz]
+
+                Double cn0 = cn0_max + pow((PI/2-eqn.elevationRecvAnt)/zen_min,2)*(cn0_min-cn0_max);
+
+                // Reduce C/N0 for GPS P(Y) signal
+                // --------------------------------------
+                obs->at(idType).observation = cn0 - (obs->at(idType).type == GnssType::W? 10.0 : 0);
+              }
+              else
+                obs->at(idType).observation = -eqn.l(idx) + eqn.sigma(idx) * eps(idEpoch, GnssType::index(typesTrans, obs->at(idType).type));
         }
     }
   }
