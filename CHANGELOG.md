@@ -1,9 +1,15 @@
 # main
+- New:              GUI: additional add variable: read variables from external config file.
+- New:              GUI: Auto-complete Variables.
+- New:              GUI: placeholder %n for number of parallel processes in execute commands.
+- Other:            GUI: Switched from Qt5 to Qt6. Many fixes and minor improvements.
 - New program:      Accelerometer2GraceL1b.
 - New program:      Orbit2GraceL1b.
 - New program:      SatelliteTracking2GraceL1b.
 - New program:      StarCamera2GraceL1b.
 - New class:        ParameterSelector: group.
+- New class:        Border: SatelliteVisibility.
+- New option:       config: option to add current git hash to groops.xsd.
 - New option:       conditionStringContains/MatchPattern: supports wildcards.
 - New option:       DoodsonHarmonicsCalculateAdmittance: added "useOnlyDoodsonForInterpolation".
 - Bugfix:           ConditionFileExist: fixed bug with wildcards.
@@ -16,6 +22,9 @@
 - Bugfix:           GnssParametrizationLeoDynamicOrbits: Fixed bug in parallel processing.
 - Bugfix:           Parallel: changed MPI_UNSIGNED to MPI_UNSIGNED_LONG_LONG.
 - Bugfix:           SLR: corrected sign for curved space-time correction.
+- Bugfix:           Ephemerides: fixed bug with empty origin config.
+- Bugfix:           Crd2NormalPoints: normal points after midnight are dated one day early
+- Bugfix:           SlrComModel2RangeBiasStationSatellite: corrected sign.
 - Other:            NetCDF: enable to read multidimensional variables to store in muliple columns.
 - Other:            Changed ftp.tugraz.at/outgoing/ITSG to ftp.tugraz.at/pub/ITSG.
 - Other:            ModelEquilibriumTide: Taking into account spatially varying density.

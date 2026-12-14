@@ -20,7 +20,7 @@ static const char *docstringParserText = R"(
 \subsection{Text parser}\label{general.parser:text}
 Before the mathematical expression parser evaluates the expression, a simple text parser is applied.
 The text parser is used for all input fields (also file names). It scans the text for terms like
-\verb|{variable}| and replaces it by the text content of the \verb|variable|.
+\verb|{variable}| and replaces it by the text content of the \configVar{variable}.
 A literal '\verb|{|' character must be escaped with '\verb|#{|'.
 
 The text parser allows regex replacements in the form \verb|{text/regex/replace}|.
@@ -82,12 +82,12 @@ The \verb|[.precision]| defines the number of digits after the period (for \verb
 significant digits instead).
 
 Example:
-Two variables \config{time}=\verb|57493+19/24+12/1440| and \config{satellite}=\verb|swarm| are
+Two variables \configVar{time}=\verb|57493+19/24+12/1440| and \configVar{satellite}=\verb|swarm| are
 set in the global section. The \config{inputfile}=\verb|data/{time:%y}/{satellite}_{time:%D}.dat|
 is expanded to \verb|"data/2016/swarm_2016-04-15.dat"|.
 
 Example:
-The variable \config{x}=\verb|3+5| is set in the global section.
+The variable \configVar{x}=\verb|3+5| is set in the global section.
 The expression \config{number}=\verb|2*x| is evaluated by the expression parser to \verb|=16|.
 In contrast if we use brackets like in \config{number}=\verb|2*{x}| the expression is first evaluated
 by the text parser to \verb|"2*3+5"| and the expression parser now gives the result \verb|=11|.
