@@ -508,7 +508,7 @@ Config::Config()
 
 /***********************************************/
 
-void Config::writeSchema(const std::string &fileName)
+void Config::writeSchema(const std::string &fileName, const std::string &gitHash)
 {
   try
   {
@@ -517,6 +517,7 @@ void Config::writeSchema(const std::string &fileName)
     config.stack.top().type = Config::COMPLEXTYPE;
 
     // all types are string types as they can contain expressions
+    config.xssimpleType("inputfileVariables", "xs:string");
     config.xssimpleType("int",                "xs:string");
     config.xssimpleType("uint",               "xs:string");
     config.xssimpleType("double",             "xs:string");
@@ -565,6 +566,14 @@ void Config::writeSchema(const std::string &fileName)
     config.stack.top().type = SEQUENCE;
     config.xscomplexElement("groops", Config::SEQUENCE, Config::MUSTSET, "", "GROOPS (Gravity Recovery Object Oriented Programming System)", {});
     renameDeprecatedConfig(config, "programme", "program", date2time(2020, 6, 3));
+    if(!gitHash.empty())
+    {
+      StackNode top = config.stack.top();
+      config.stack.pop();
+      XmlNodePtr annotation = config.stack.top().xmlLastChild->findChild("xs:annotation");
+      writeXml(createXmlNode(annotation, "xs:appinfo"), "gitHash", gitHash);
+      config.stack.push(top);
+    }
 
     // global section
     readConfigSequence(config, "global", Config::MUSTSET, "", "global settings");
@@ -646,8 +655,8 @@ void Config::xselement(const std::string &name, const std::string &type, Config:
     {
       XmlNodePtr xmlAnnotation = createXmlNode(xmlNode, "xs:annotation");
       if(!annotation.empty()) writeXml(xmlAnnotation, "xs:documentation", annotation);
-      // for(auto &name : variables)
-      //   writeXml(xmlAnnotation, "xs:appinfo", "var: "+name);
+      for(auto &name : variables)
+        writeXml(xmlAnnotation, "xs:appinfo", "var: "+name);
     }
   }
   catch(std::exception &e)
@@ -669,8 +678,8 @@ void Config::xscomplexElement(const std::string &name, Config::ComplexType type,
     {
       XmlNodePtr xmlAnnotation = createXmlNode(xmlNode, "xs:annotation");
       if(!annotation.empty()) writeXml(xmlAnnotation, "xs:documentation", annotation);
-      // for(auto &name : variables)
-      //   writeXml(xmlAnnotation, "xs:appinfo", "var: "+name);
+      for(auto &name : variables)
+        writeXml(xmlAnnotation, "xs:appinfo", "var: "+name);
     }
 
     if(stack.top().type != Config::COMPLEXTYPE) // is not root level?
