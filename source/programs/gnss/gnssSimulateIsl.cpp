@@ -43,8 +43,9 @@ The output is written as a \file{GNSS receiver file}{instrument} file with the f
 #include "classes/timeSeries/timeSeries.h"
 #include "gnss/gnss.h"
 #include "gnss/gnssObservation.h"
-#include "gnss/gnssTransmitterGenerator/gnssTransmitterGenerator.h"
+#include "gnss/gnssParametrization/gnssParametrization.h"
 #include "gnss/gnssReceiverGenerator/gnssReceiverGenerator.h"
+#include "gnss/gnssTransmitterGenerator/gnssTransmitterGenerator.h"
 
 /***** CLASS ***********************************/
 
@@ -74,11 +75,11 @@ void GnssSimulateIsl::run(Config &config, Parallel::CommunicatorPtr comm)
     EarthRotationPtr            earthRotation;
     NoiseGeneratorPtr           noiseObs;
 
-    readConfig(config, "outputfileGnssIsl", fileNameIsl,          Config::MUSTSET,  "gnssIsl_{loopTime:%D}.{prn}.dat.gz", "variable {prn} available, simulated observations");
+    readConfig(config, "outputfileGnssIsl", fileNameIsl,          Config::MUSTSET,  "islReceiver_{loopTime:%D}.{prn}.dat.gz", "simulated observations, loop variable {prn}", {"prn"});
     readConfig(config, "timeSeries",        timeSeries,           Config::MUSTSET,  "",    "defines observation epochs");
     readConfig(config, "timeMargin",        marginSeconds,        Config::DEFAULT,  "0.1", "[seconds] margin to consider two times identical");
     readConfig(config, "transmitter",       transmitterGenerator, Config::MUSTSET,  "",    "constellation of GNSS satellites");
-    readConfig(config, "islSchedule",       fileNameSchedule,     Config::MUSTSET,  "islSchedule_{loopTime:%D}.{prn}.txt", "variable {prn} available, schedule with ISL connections");
+    readConfig(config, "islSchedule",       fileNameSchedule,     Config::MUSTSET,  "islSchedule_{loopTime:%D}.{prn}.txt", "schedule with ISL connections, loop variable {prn}", {"prn"});
     readConfig(config, "earthRotation",     earthRotation,        Config::MUSTSET,  "",    "apriori earth rotation");
     readConfig(config, "parametrization",   gnssParametrization,  Config::DEFAULT,  R"(["signalBiasesIsl"])", "models and parameters");
     readConfig(config, "noiseObservation",  noiseObs,             Config::DEFAULT,  "",    "[-] noise is multiplied with ISL terminal sigma");

@@ -2031,22 +2031,26 @@
 						<xs:element name="selectTransmitterRecvTerminal" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded" default="[&quot;all&quot;]"/>
 						<xs:element name="outputfileSendTerminal" type="filename" minOccurs="0">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available</xs:documentation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="outputfileRecvTerminal" type="filename" minOccurs="0">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available</xs:documentation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="inputfileSendTerminal" type="filename" minOccurs="0">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available</xs:documentation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="inputfileRecvTerminal" type="filename" minOccurs="0">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available</xs:documentation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="nameConstraint" type="string" minOccurs="0" default="constraint.islBiases">
@@ -12746,9 +12750,10 @@
 				</xs:annotation>
 				<xs:complexType>
 					<xs:sequence>
-						<xs:element name="outputfileGnssIsl" type="filename" default="gnssIsl_{loopTime:%D}.{prn}.dat.gz">
+						<xs:element name="outputfileGnssIsl" type="filename" default="islReceiver_{loopTime:%D}.{prn}.dat.gz">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available, simulated observations</xs:documentation>
+								<xs:documentation>simulated observations, loop variable {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="timeSeries" type="timeSeriesType" maxOccurs="unbounded">
@@ -12768,7 +12773,8 @@
 						</xs:element>
 						<xs:element name="islSchedule" type="filename" default="islSchedule_{loopTime:%D}.{prn}.txt">
 							<xs:annotation>
-								<xs:documentation>variable {prn} available, schedule with ISL connections</xs:documentation>
+								<xs:documentation>schedule with ISL connections, loop variable {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="earthRotation" type="earthRotationType">
@@ -27046,9 +27052,6 @@
 		<xs:annotation>
 			<xs:documentation>GROOPS (Gravity Recovery Object Oriented Programming System)</xs:documentation>
 			<xs:appinfo>rename: programme = program</xs:appinfo>
-			<xs:appinfo>
-				<gitHash>63859ed3b78e5d150754b3875d8e94ff93ab48cf</gitHash>
-			</xs:appinfo>
 		</xs:annotation>
 		<xs:complexType>
 			<xs:sequence>

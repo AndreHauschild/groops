@@ -29,10 +29,10 @@ GnssParametrizationIslBiases::GnssParametrizationIslBiases(Config &config)
     readConfig(config, "name",                           name,                           Config::OPTIONAL, "parameter.islBiases", "used for parameter selection");
     readConfig(config, "selectTransmitterSendTerminal",  selectTransmitterSendTerminal,  Config::DEFAULT,  R"(["all"])", "");
     readConfig(config, "selectTransmitterRecvTerminal",  selectTransmitterRecvTerminal,  Config::DEFAULT,  R"(["all"])", "");
-    readConfig(config, "outputfileSendTerminal",         fileNameOutSendTerminal,        Config::OPTIONAL, "", "variable {prn} available");
-    readConfig(config, "outputfileRecvTerminal",         fileNameOutRecvTerminal,        Config::OPTIONAL, "", "variable {prn} available");
-    readConfig(config, "inputfileSendTerminal",          fileNameInSendTerminal,         Config::OPTIONAL, "", "variable {prn} available");
-    readConfig(config, "inputfileRecvTerminal",          fileNameInRecvTerminal,         Config::OPTIONAL, "", "variable {prn} available");
+    readConfig(config, "outputfileSendTerminal",         fileNameOutSendTerminal,        Config::OPTIONAL, "", "loop variable: {prn}", {"prn"});
+    readConfig(config, "outputfileRecvTerminal",         fileNameOutRecvTerminal,        Config::OPTIONAL, "", "loop variable: {prn}", {"prn"});
+    readConfig(config, "inputfileSendTerminal",          fileNameInSendTerminal,         Config::OPTIONAL, "", "loop variable: {prn}", {"prn"});
+    readConfig(config, "inputfileRecvTerminal",          fileNameInRecvTerminal,         Config::OPTIONAL, "", "loop variable: {prn}", {"prn"});
     readConfig(config, "nameConstraint",                 nameConstraint,                 Config::OPTIONAL, "constraint.islBiases", "used for parameter selection");
     readConfig(config, "selectSendTerminalZeroMean",     selectSendTerminalZeroMean,     Config::DEFAULT,  R"(["all"])", "");
     readConfig(config, "selectRecvTerminalZeroMean",     selectRecvTerminalZeroMean,     Config::DEFAULT,  "", "");
