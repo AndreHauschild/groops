@@ -1616,7 +1616,7 @@
 	</xs:complexType>
 	<xs:complexType name="gnssParametrizationType">
 		<xs:annotation>
-			<xs:documentation>parametrization of GNSS observations</xs:documentation>
+			<xs:documentation>parametrization of GNSS/ISL observations</xs:documentation>
 		</xs:annotation>
 		<xs:choice>
 			<xs:element name="ionosphereSTEC">
@@ -2011,6 +2011,58 @@
 						<xs:element name="sigmaZeroMeanConstraint" type="double" minOccurs="0" default="0.0001">
 							<xs:annotation>
 								<xs:documentation>(0 = unconstrained) sigma [m] for temporal zero-mean constraint</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="islBiases">
+				<xs:annotation>
+					<xs:documentation>biases of inter-satellite link signals</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="name" type="string" minOccurs="0" default="parameter.islBiases">
+							<xs:annotation>
+								<xs:documentation>used for parameter selection</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="selectTransmitterSendTerminal" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded" default="[&quot;all&quot;]"/>
+						<xs:element name="selectTransmitterRecvTerminal" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded" default="[&quot;all&quot;]"/>
+						<xs:element name="outputfileSendTerminal" type="filename" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="outputfileRecvTerminal" type="filename" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="inputfileSendTerminal" type="filename" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="inputfileRecvTerminal" type="filename" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>loop variable: {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="nameConstraint" type="string" minOccurs="0" default="constraint.islBiases">
+							<xs:annotation>
+								<xs:documentation>used for parameter selection</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="selectSendTerminalZeroMean" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded" default="[&quot;all&quot;]"/>
+						<xs:element name="selectRecvTerminalZeroMean" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded"/>
+						<xs:element name="sigmaZeroMeanConstraint" type="double" minOccurs="0" default="0.0001">
+							<xs:annotation>
+								<xs:documentation>(0 = unconstrained) sigma [m] for constraint over all selected biases</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 					</xs:sequence>
@@ -2587,7 +2639,7 @@
 			</xs:element>
 			<xs:element name="writeAprioriSolution">
 				<xs:annotation>
-					<xs:documentation>write apriori solution vector</xs:documentation>
+					<xs:documentation>write a priori solution vector</xs:documentation>
 				</xs:annotation>
 				<xs:complexType>
 					<xs:sequence>
@@ -2624,6 +2676,25 @@
 							<xs:annotation>
 								<xs:documentation>loop variable: {station}</xs:documentation>
 								<xs:appinfo>var: station</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="writeResidualsIsl">
+				<xs:annotation>
+					<xs:documentation>write ISL observation residuals</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="selectTransmitter" type="platformSelectorType" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>subset of used transmitters</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="outputfileResiduals" type="filename" minOccurs="0" default="output/residuals_{loopTime:%D}.{prn}.dat">
+							<xs:annotation>
+								<xs:documentation>variable {prn} available</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 					</xs:sequence>
@@ -2670,6 +2741,11 @@
 			<xs:element name="printResidualStatistics">
 				<xs:annotation>
 					<xs:documentation>print residual statistics</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="printResidualStatisticsIsl">
+				<xs:annotation>
+					<xs:documentation>print residual statistics for ISL observations</xs:documentation>
 				</xs:annotation>
 			</xs:element>
 			<xs:element name="selectParametrizations">
@@ -3295,6 +3371,11 @@
 						<xs:element name="interpolateClock" type="boolean" minOccurs="0" default="1">
 							<xs:annotation>
 								<xs:documentation>linear interpolation of missing epochs</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="inputfileObservationsIsl" type="filename" minOccurs="0" default="islReceiver_{loopTime:%D}.{prn}.dat">
+							<xs:annotation>
+								<xs:documentation>variable {prn} available</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 						<xs:element name="interpolationDegree" type="uint" minOccurs="0" default="7">
@@ -4731,6 +4812,11 @@
 									<xs:element name="satelliteIdentifier">
 										<xs:annotation>
 											<xs:documentation>loop over satellite identifiers</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="islTerminal">
+										<xs:annotation>
+											<xs:documentation>loop over ISL terminals</xs:documentation>
 										</xs:annotation>
 									</xs:element>
 									<xs:element name="other">
@@ -8065,6 +8151,20 @@
 											</xs:sequence>
 										</xs:complexType>
 									</xs:element>
+									<xs:element name="islTerminal">
+										<xs:annotation>
+											<xs:documentation>ISL terminal</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="terminalId" type="string" minOccurs="0" default="*">
+													<xs:annotation>
+														<xs:documentation>wildcards: * and ?</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
 									<xs:element name="other">
 										<xs:annotation>
 											<xs:documentation>other types</xs:documentation>
@@ -8075,7 +8175,7 @@
 						</xs:element>
 						<xs:element name="exclude" type="boolean" minOccurs="0" default="0">
 							<xs:annotation>
-								<xs:documentation>deselect matching platforms</xs:documentation>
+								<xs:documentation>unselect matching platforms</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 					</xs:sequence>
@@ -12114,12 +12214,22 @@
 												</xs:element>
 												<xs:element name="smoothedYawSteering1">
 													<xs:annotation>
-														<xs:documentation>yaw based on an auxiliary Sun vector for a smooth yaw maneuver (e.g. GAL-1)</xs:documentation>
+														<xs:documentation>yaw based on an auxiliary Sun vector for a smooth yaw maneuver (e.g. GAL-1, GPS-III: beta thresholds define the auxiliary beta angle)</xs:documentation>
 													</xs:annotation>
 												</xs:element>
 												<xs:element name="smoothedYawSteering2">
 													<xs:annotation>
 														<xs:documentation>yaw based on a modified yaw-steering law for a smooth yaw maneuver (e.g. GAL-2, BDS-3M, BDS-3I)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="smoothedYawSteering3">
+													<xs:annotation>
+														<xs:documentation>yaw based on a modified Sun elevation angle (e.g. BDS-2I-6/7; requires beta thresholds)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="smoothedYawSteering4">
+													<xs:annotation>
+														<xs:documentation>modified CSNO yaw steering with delayed beta-angle zero transition (e.g. BDS-3M-SECM, Yang et al. 2023)</xs:documentation>
 													</xs:annotation>
 												</xs:element>
 												<xs:element name="betaDependentOrbitNormal">
@@ -12158,12 +12268,22 @@
 												</xs:element>
 												<xs:element name="smoothedYawSteering1">
 													<xs:annotation>
-														<xs:documentation>yaw based on an auxiliary Sun vector for a smooth yaw maneuver (e.g. GAL-1)</xs:documentation>
+														<xs:documentation>yaw based on an auxiliary Sun vector for a smooth yaw maneuver (e.g. GAL-1, GPS-III: beta thresholds define the auxiliary beta angle)</xs:documentation>
 													</xs:annotation>
 												</xs:element>
 												<xs:element name="smoothedYawSteering2">
 													<xs:annotation>
 														<xs:documentation>yaw based on a modified yaw-steering law for a smooth yaw maneuver (e.g. GAL-2, BDS-3M, BDS-3I)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="smoothedYawSteering3">
+													<xs:annotation>
+														<xs:documentation>yaw based on a modified Sun elevation angle (e.g. BDS-2I-6/7; requires beta thresholds)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="smoothedYawSteering4">
+													<xs:annotation>
+														<xs:documentation>modified CSNO yaw steering with delayed beta-angle zero transition (e.g. BDS-3M-SECM, Yang et al. 2023)</xs:documentation>
 													</xs:annotation>
 												</xs:element>
 												<xs:element name="betaDependentOrbitNormal">
@@ -12181,22 +12301,22 @@
 									</xs:element>
 									<xs:element name="yawBias" type="double" minOccurs="0" default="0">
 										<xs:annotation>
-											<xs:documentation>[degree] yaw bias applied in satellite attitude control system</xs:documentation>
+											<xs:documentation>[deg] yaw bias applied in satellite attitude control system</xs:documentation>
 										</xs:annotation>
 									</xs:element>
 									<xs:element name="midnightBetaThreshold" type="double" minOccurs="0" default="0">
 										<xs:annotation>
-											<xs:documentation>[degree] limit midnight maneuver to this absolute angle of the Sun above/below the satellite orbital plane</xs:documentation>
+											<xs:documentation>[deg] limit midnight maneuver to this absolute angle of the Sun above/below the satellite orbital plane</xs:documentation>
 										</xs:annotation>
 									</xs:element>
 									<xs:element name="noonBetaThreshold" type="double" minOccurs="0" default="0">
 										<xs:annotation>
-											<xs:documentation>[degree] limit noon maneuver to this absolute angle of the Sun above/below the satellite orbital plane</xs:documentation>
+											<xs:documentation>[deg] limit noon maneuver to this absolute angle of the Sun above/below the satellite orbital plane</xs:documentation>
 										</xs:annotation>
 									</xs:element>
 									<xs:element name="activationThreshold" type="double" minOccurs="0" default="0">
 										<xs:annotation>
-											<xs:documentation>[degree] limit maneuver to this yaw/Earth-spacecraft-Sun angle (depending on mode)</xs:documentation>
+											<xs:documentation>[deg] limit maneuver to this yaw/Earth-spacecraft-Sun angle (depending on mode)</xs:documentation>
 										</xs:annotation>
 									</xs:element>
 									<xs:element name="maxManeuverTime" type="double" minOccurs="0" default="0">
@@ -12376,6 +12496,28 @@
 							<xs:annotation>
 								<xs:documentation>variable name for PRN in transmitter info files</xs:documentation>
 								<xs:appinfo>var: _defineSpecialVar</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GnssIslBias2Matrix">
+				<xs:annotation>
+					<xs:documentation>Computes ISL terminal biases for a given terminal list</xs:documentation>
+					<xs:appinfo>tag: Gnss</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="outputfileMatrix" type="filename"/>
+						<xs:element name="outputfileTerminals" type="filename" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>ASCII list of terminal IDs</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="inputfileIslBias" type="filename"/>
+						<xs:element name="terminals" type="uint" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>if not set, all terminals in the file are used</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 					</xs:sequence>
@@ -12615,6 +12757,59 @@
 						<xs:element name="types" type="gnssType" minOccurs="0" maxOccurs="unbounded">
 							<xs:annotation>
 								<xs:documentation>if not set, all types in the file are used</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GnssSimulateIsl">
+				<xs:annotation>
+					<xs:documentation>GNSS ISL simulation</xs:documentation>
+					<xs:appinfo>tag: Gnss</xs:appinfo>
+					<xs:appinfo>tag: Simulation</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="outputfileGnssIsl" type="filename" default="islReceiver_{loopTime:%D}.{prn}.dat.gz">
+							<xs:annotation>
+								<xs:documentation>simulated observations, loop variable {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="timeSeries" type="timeSeriesType" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>defines observation epochs</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="timeMargin" type="double" minOccurs="0" default="0.1">
+							<xs:annotation>
+								<xs:documentation>[seconds] margin to consider two times identical</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="transmitter" type="gnssTransmitterGeneratorType" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>constellation of GNSS satellites</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="islSchedule" type="filename" default="islSchedule_{loopTime:%D}.{prn}.txt">
+							<xs:annotation>
+								<xs:documentation>schedule with ISL connections, loop variable {prn}</xs:documentation>
+								<xs:appinfo>var: prn</xs:appinfo>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="earthRotation" type="earthRotationType">
+							<xs:annotation>
+								<xs:documentation>apriori earth rotation</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="parametrization" type="gnssParametrizationType" minOccurs="0" maxOccurs="unbounded" default="[&quot;signalBiasesIsl&quot;]">
+							<xs:annotation>
+								<xs:documentation>models and parameters</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="noiseObservation" type="noiseGeneratorType" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>[-] noise is multiplied with ISL terminal sigma</xs:documentation>
 							</xs:annotation>
 						</xs:element>
 					</xs:sequence>
@@ -17354,6 +17549,7 @@
 				<xs:complexType>
 					<xs:sequence>
 						<xs:element name="outputfilePlatform" type="filename"/>
+						<xs:element name="inputfilePlatform" type="filename" minOccurs="0"/>
 						<xs:element name="markerName" type="string"/>
 						<xs:element name="markerNumber" type="string" minOccurs="0"/>
 						<xs:element name="comment" type="string" minOccurs="0"/>
@@ -17600,6 +17796,72 @@
 												<xs:element name="comment" type="string" minOccurs="0"/>
 												<xs:element name="timeStart" type="time" minOccurs="0"/>
 												<xs:element name="timeEnd" type="time" minOccurs="0"/>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="islTerminal">
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="name" type="string"/>
+												<xs:element name="serial" type="string"/>
+												<xs:element name="terminalId" type="string">
+													<xs:annotation>
+														<xs:documentation>terminal identifier (unsigned integer number)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="sigma" type="double">
+													<xs:annotation>
+														<xs:documentation> [m] terminal observation sigma</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="comment" type="string" minOccurs="0"/>
+												<xs:element name="timeStart" type="time" minOccurs="0"/>
+												<xs:element name="timeEnd" type="time" minOccurs="0"/>
+												<xs:element name="positionX" type="double" default="0">
+													<xs:annotation>
+														<xs:documentation>[m] terminal reference point in north, east, up or vehicle system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="positionY" type="double" default="0">
+													<xs:annotation>
+														<xs:documentation>[m] terminal reference point in north, east, up or vehicle system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="positionZ" type="double" default="0">
+													<xs:annotation>
+														<xs:documentation>[m] terminal reference point in north, east, up or vehicle system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="rotationX" type="angle" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>[degree] from local/vehicle to left-handed terminal system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="rotationY" type="angle" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>[degree] from local/vehicle to left-handed terminal system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="rotationZ" type="angle" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>[degree] from local/vehicle to left-handed terminal system</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="flipX" type="boolean" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>flip x-axis (after rotation)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="flipY" type="boolean" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>flip y-axis (after rotation)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
+												<xs:element name="flipZ" type="boolean" minOccurs="0" default="0">
+													<xs:annotation>
+														<xs:documentation>flip z-axis (after rotation)</xs:documentation>
+													</xs:annotation>
+												</xs:element>
 											</xs:sequence>
 										</xs:complexType>
 									</xs:element>
@@ -21380,6 +21642,35 @@
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
+			<xs:element name="OffsetOrbit">
+				<xs:annotation>
+					<xs:documentation>add offsets to orbit positions</xs:documentation>
+					<xs:appinfo>tag: Simulation</xs:appinfo>
+					<xs:appinfo>tag: Orbit</xs:appinfo>
+					<xs:appinfo>tag: Instrument</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="outputfileOrbit" type="filename"/>
+						<xs:element name="inputfileOrbit" type="filename"/>
+						<xs:element name="offsetPositionAlong" type="double" minOccurs="0" default="0.0">
+							<xs:annotation>
+								<xs:documentation>along [m]</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="offsetPositionCross" type="double" minOccurs="0" default="0.0">
+							<xs:annotation>
+								<xs:documentation>cross [m]</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="offsetPositionRadial" type="double" minOccurs="0" default="0.0">
+							<xs:annotation>
+								<xs:documentation>radial [m]</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
 			<xs:element name="SimulateAccelerometer">
 				<xs:annotation>
 					<xs:documentation>simulate accelerometer data</xs:documentation>
@@ -22772,6 +23063,52 @@
 					<xs:sequence>
 						<xs:element name="outputfileGriddedDataTimeSeries" type="filename"/>
 						<xs:element name="inputfileIonex" type="filename" maxOccurs="unbounded"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GnssMatrix2IslBias">
+				<xs:annotation>
+					<xs:documentation>Converts ISL terminal biases from  matrix format to IslBias format.</xs:documentation>
+					<xs:appinfo>tag: Conversion</xs:appinfo>
+					<xs:appinfo>tag: Gnss</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="outputfileIslBias" type="filename"/>
+						<xs:element name="inputfileMatrix" type="filename"/>
+						<xs:element name="inputfileTerminals" type="filename">
+							<xs:annotation>
+								<xs:documentation>ASCII list of terminal IDs</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="terminals" type="uint" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>if not set, all terminals in the file are used</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GnssMatrix2SignalBias">
+				<xs:annotation>
+					<xs:documentation>Converts GNSS signal biases from  matrix format to GnssSignalBias format.</xs:documentation>
+					<xs:appinfo>tag: Conversion</xs:appinfo>
+					<xs:appinfo>tag: Gnss</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="outputfileSignalBias" type="filename"/>
+						<xs:element name="inputfileMatrix" type="filename"/>
+						<xs:element name="inputfileTypes" type="filename">
+							<xs:annotation>
+								<xs:documentation>ASCII list of types</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="types" type="gnssType" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>if not set, all types in the file are used</xs:documentation>
+							</xs:annotation>
+						</xs:element>
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
@@ -26735,9 +27072,6 @@
 		<xs:annotation>
 			<xs:documentation>GROOPS (Gravity Recovery Object Oriented Programming System)</xs:documentation>
 			<xs:appinfo>rename: programme = program</xs:appinfo>
-			<xs:appinfo>
-				<gitHash>5f04ada9732082923198f1da9abf06d8436e206e</gitHash>
-			</xs:appinfo>
 		</xs:annotation>
 		<xs:complexType>
 			<xs:sequence>
